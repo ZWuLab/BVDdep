@@ -1,0 +1,18 @@
+# The manuscript that describes the methods of the package.
+# citation("BVDdep") prints this entry.
+
+citHeader("To cite BVDdep in publications use:")
+
+bibentry(
+  bibtype = "Unpublished",
+  title   = "Attainable Values of Dependence Measures for Two Discrete Variables",
+  author  = c(person("Hong", "Zhang"),
+              person("Zheyang", "Wu")),
+  year    = "2026",
+  note    = "Manuscript",
+  textVersion = paste(
+    "Zhang, H. and Wu, Z. (2026).",
+    "Attainable Values of Dependence Measures for Two Discrete Variables.",
+    "Manuscript."
+  )
+)

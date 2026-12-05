@@ -1,0 +1,196 @@
+---
+output: github_document
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.path = "man/figures/README-")
+library(BVDdep)
+tab <- ms_diagnosis$winnipeg
+b_kappa <- bvd_bounds(tab, "kappa")
+b_agree <- bvd_bounds(tab, "agreement", given = "rho")
+at_no <- bvd_attainable(ms_diagnosis$new_orleans, "agreement", given = "rho")
+f2 <- function(v) formatC(v, format = "f", digits = 2)
+```
+
+# BVDdep
+
+**The attainable range of a dependence measure between two discrete variables with given
+margins, the attainable region of two measures, and tables that attain them.**
+
+Two raters classify the same subjects, and a report gives their margins (the row totals and the
+column totals of their two-way table: how often each rater used each category) and one
+dependence measure, say a Cohen's kappa of `r f2(b_kappa$observed)`. How much does that number
+say? It is usually read against a scale from $-1$ to 1. However, the margins rarely allow that
+whole scale. When the two raters use the categories with different frequencies, kappa cannot
+reach 1, and it may be confined to a much shorter range. The same question arises for any two
+discrete variables, for example, when a simulation needs a joint distribution with a chosen
+kappa and a chosen correlation.
+
+BVDdep computes what the margins leave open. With the margins held fixed, it gives:
+
+- the exact range of a measure;
+- its range when one or more other measures are also held at reported values;
+- the region of two measures, that is, the set of values that they can take together;
+- a joint distribution with chosen values, from which data can be drawn.
+
+Each bound of a range comes with a table that attains it. The measures covered are Cohen's kappa
+(Cohen, 1960), weighted kappa (Cohen, 1968), the proportion of exact agreement, the Pearson
+correlation of scores, Spearman's correlation, Kendall's tau, and any user-defined measure that
+is the expected value of a function of the two categories. The margins are taken as known
+exactly. Note that the results describe which tables are possible. They are not confidence
+intervals and say nothing about sampling variability. The methods are described by Zhang and Wu
+(2026).
+
+As an example, two neurologists classified `r sum(tab)` patients into four diagnostic classes
+(Landis and Koch, 1977). They agreed on `r b_kappa$observed_stat` patients, and kappa is
+`r f2(b_kappa$observed)`. With their margins, kappa could not have been below
+`r f2(b_kappa$count$lower)` or above `r f2(b_kappa$count$upper)` (first example of the next
+section). If the correlation of their ratings is held fixed as well, at the value it has in
+their table (about `r f2(bvd_value(tab, "rho"))`), they could still have agreed on as few as
+`r b_agree$count$stat_lower` or as many as `r b_agree$count$stat_upper` of the `r sum(tab)`
+patients, as the call below shows. For this example, we checked the range,
+`r b_agree$count$stat_lower` to `r b_agree$count$stat_upper`, against a complete enumeration of
+all 1,951,811 contingency tables with these margins and this correlation.
+
+```{r}
+library(BVDdep)
+tab <- ms_diagnosis$winnipeg          # rows: one neurologist, columns: the other
+bvd_bounds(tab,                       # the table; its row and column totals are held fixed
+           "agreement",               # the measure to bound
+           given = "rho")             # a second measure, held at its value in the table
+```
+
+The result has two parts, because the table holds counts. The part "Tables of counts" is for
+contingency tables, that is, tables of integers for the same `r sum(tab)` subjects. It is the
+part to quote about a published table. The part "Probability distributions" is for joint
+distributions, e.g., for a population or for the design of a simulation. A joint distribution
+is not restricted to integers, so its range can be slightly wider. A table that sums to
+one gives the second part only. The correlation treats the four categories as the scores 1,
+2, 3 and 4 unless other scores are given. Kappa and agreement need a square table with the
+same categories in the rows and the columns.
+
+## The computations
+
+The examples below use the same table of `r sum(tab)` patients.
+
+**The range of a measure.** When nothing is held fixed but the margins, `bvd_bounds()` gives
+what the margins alone allow.
+
+```{r}
+bvd_bounds(tab, "kappa")
+```
+
+The last lines compare the bounds with the two Frechet tables, that is, the most discordant and
+the most concordant tables with these margins. For the correlation, these two tables always
+attain the bounds when nothing else is held fixed. For kappa with more than two categories,
+they generally do not, as here.
+
+**The range when a second measure is held fixed.** The argument `given` names the measure that
+is held, and `at` gives its value. Without `at`, the measure is held at its value in the table,
+as in the first example. A value that is known only after rounding is entered as an interval:
+
+```{r}
+bvd_bounds(tab, "agreement", given = "rho", at = c(0.585, 0.595))
+```
+
+**The values in between.** For contingency tables, both ends are attained, which means that a
+table with these margins reaches each of them. However, not every value between them need be
+attained, and `bvd_attainable()` lists which are. For example, for the
+`r sum(ms_diagnosis$new_orleans)` New Orleans patients of the same study, with the margins and
+the correlation held fixed, `r sum(at_no$values$status == "not attained")` numbers of agreeing
+patients between the two ends are impossible:
+
+```{r}
+bvd_attainable(ms_diagnosis$new_orleans, "agreement", given = "rho")
+```
+
+**The region of two measures.** `bvd_region()` returns the corners of the polygon of all pairs
+of values that two measures can take together, and `plot()` draws it.
+
+```{r region, fig.width = 5, fig.height = 4, fig.alt = "A polygon in the plane of the correlation and exact agreement, with the observed table marked inside it."}
+reg <- bvd_region(tab, c("rho", "agreement"))
+plot(reg)
+```
+
+The filled point is the table given. The open point is the independence table, that is, the
+table in which every cell is the product of its row and column proportions.
+
+**A joint distribution with chosen values.** `bvd_table()` constructs a joint distribution with
+chosen values of one or more measures, and `bvd_sample()` draws from it.
+
+```{r}
+m <- bvd_margins(c(0.30, 0.32, 0.23, 0.15), c(0.56, 0.25, 0.07, 0.12))
+tb <- bvd_table(m, list("kappa", "rho"), c(0.4, 0.6))
+tb
+set.seed(1)
+bvd_sample(200, tb, as = "table")
+```
+
+**One margin, and a value as printed.** When a report gives the margin of one rater only,
+`bvd_margins(x, free = "column")` leaves the other margin free, and `bvd_bounds()` gives the
+range of agreement or of kappa over all tables with the known margin. A value that is held as
+printed, such as a kappa of 0.208, is entered as `bvd_printed("0.208")`. It stands for the
+interval that extends half a unit of its last digit to each side.
+
+**Kendall's tau.** `bvd_tau()`, or `"tau_a"` and `"tau_b"` for short, gives Kendall's tau as
+the measure to bound. Kendall's tau compares pairs of subjects, so it is quadratic in the joint
+distribution, not linear like the other measures. When nothing else is held, the ends of its
+range are attained at the two Frechet tables. When a second measure is held and both variables
+have three or more categories with a positive total, the range for probability distributions
+is computed by a branch-and-bound algorithm. Each end is then given as two computed bounds, an
+inner and an outer one, that enclose it. They come from a computation in floating-point
+arithmetic, not from a proof, as the output says:
+
+```{r}
+bvd_bounds(tab, "tau_b", given = "rho", at = bvd_printed("0.59"))
+```
+
+## Installation
+
+The package is installed from its GitHub repository. It needs the R package `highs`, an
+interface to the HiGHS solver, which is on CRAN.
+
+```{r, eval = FALSE}
+# install.packages("remotes")
+remotes::install_github("ZWuLab/BVDdep", build_vignettes = TRUE)
+```
+
+## What the package does not do
+
+- It treats two variables. Several raters or variables at once are outside its scope.
+- It covers the measures that are linear in the joint distribution once the margins are fixed,
+  and Kendall's tau. Other measures that compare pairs of subjects are not covered, and tau
+  cannot be held fixed.
+- It reports which tables are possible, not which are likely. It gives no standard errors and no
+  confidence intervals, and it takes the margins as known exactly.
+
+The vignette, `vignette("BVDdep")`, walks through the computations in more detail.
+
+## Citation
+
+The paper that describes the methods of the package is
+
+Zhang, H. and Wu, Z. (2026). Attainable values of dependence measures for two discrete
+variables. Manuscript.
+
+`citation("BVDdep")` prints this reference.
+
+## License
+
+GPL (>= 3).
+
+> Developed with AI assistance; see [AI-USE.md](AI-USE.md).
+
+## References
+
+Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational and Psychological
+Measurement*, 20(1), 37-46.
+
+Cohen, J. (1968). Weighted kappa: Nominal scale agreement with provision for scaled disagreement
+or partial credit. *Psychological Bulletin*, 70(4), 213-220.
+
+Landis, J. R. and Koch, G. G. (1977). The measurement of observer agreement for categorical
+data. *Biometrics*, 33(1), 159-174.
+
+Zhang, H. and Wu, Z. (2026). Attainable values of dependence measures for two discrete
+variables. Manuscript.

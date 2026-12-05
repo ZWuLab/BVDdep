@@ -1,0 +1,41 @@
+Package: BVDdep
+Type: Package
+Title: Attainable Values of Dependence Measures for Two Discrete Variables
+Version: 0.3.1
+Date: 2026-12-04
+Authors@R: c(
+    person("Hong", "Zhang", role = "aut"),
+    person("Zheyang", "Wu", email = "zheyangwu@wpi.edu", role = c("aut", "cre"))
+    )
+Description: Compute the attainable range of one dependence measure, or the
+    attainable region of two (such as a correlation and/or Cohen's kappa),
+    between two discrete variables under given marginal distributions, as well
+    as under restrictions on one or more other dependence measures. Address
+    tables of integers (e.g., contingency tables) as well. When only one margin
+    is known, the ranges of agreement and of kappa can also be computed. Cover
+    all measures that are linear in the joint probabilities or in the table,
+    using linear programs and, for tables of integers, integer programs. The
+    range of Kendall's tau (quadratic) is computed as well, alone and, for
+    probability distributions, with other measures held. When a measure is held
+    and neither variable is binary, each end of the range of tau is given as
+    two computed bounds, an inner and an outer one, found by a branch-and-bound
+    algorithm. The methods are described in the manuscript "Attainable Values
+    of Dependence Measures for Two Discrete Variables" by Hong Zhang and
+    Zheyang Wu (2026).
+URL: https://zwulab.github.io/BVDdep/, https://github.com/ZWuLab/BVDdep
+BugReports: https://github.com/ZWuLab/BVDdep/issues
+License: GPL (>= 3)
+Encoding: UTF-8
+LazyData: true
+Depends: R (>= 3.5.0)
+Imports: graphics,
+    grDevices,
+    highs,
+    stats
+Suggests: knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1

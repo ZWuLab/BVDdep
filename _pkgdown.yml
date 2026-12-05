@@ -1,0 +1,36 @@
+url: https://zwulab.github.io/BVDdep/
+template:
+  bootstrap: 5
+reference:
+- title: Ranges, attainable values and regions
+  desc: The attainable range of a dependence measure with given margins, alone or with other measures held, the values that a contingency table attains, and the region of two measures.
+  contents:
+  - bvd_bounds
+  - bvd_attainable
+  - bvd_region
+- title: Tables with chosen values
+  desc: A joint distribution or a contingency table with specified values of one or more measures, and samples from it.
+  contents:
+  - bvd_table
+  - bvd_sample
+- title: The input and the measures
+  desc: The margins of a table, the measures of dependence, a value as printed in a report, and the value of a measure on a table.
+  contents:
+  - bvd_margins
+  - bvd_measures
+  - bvd_tau
+  - bvd_printed
+  - bvd_value
+- title: The Frechet tables
+  desc: The two Frechet tables of a pair of margins, and the condition under which they attain the bounds of a measure.
+  contents:
+  - bvd_frechet
+  - bvd_superadditive
+- title: Data and package
+  contents:
+  - ms_diagnosis
+  - BVDdep-package
+articles:
+- title: Get started
+  contents:
+  - BVDdep
