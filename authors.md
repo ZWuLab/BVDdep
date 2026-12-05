@@ -9,7 +9,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/ZWuLab/BVDdep/blob/main/inst/CITATION)
+[`inst/CITATION`](https://github.com/ZWuLab/BVDdep/blob/v0.3.1/inst/CITATION)
 
 Zhang, H. and Wu, Z. (2026). Attainable Values of Dependence Measures
 for Two Discrete Variables. Manuscript.
