@@ -1,0 +1,9 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  BVDdep: BVDdep.html
+last_built: 2026-12-05T01:47Z
+urls:
+  reference: https://zwulab.github.io/BVDdep/reference
+  article: https://zwulab.github.io/BVDdep/articles
